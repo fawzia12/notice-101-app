@@ -1,0 +1,133 @@
+{
+  "notices": [
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM. Please join 5 minutes before the session begins.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে। ক্লাস শুরু হওয়ার ৫ মিনিট আগে যুক্ত হোন।",
+      "published_at": "09:45:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday. Regular schedule resumes Tuesday morning.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে। মঙ্গলবার সকাল থেকে নিয়মিত ক্লাস চলবে।",
+      "published_at": "11:59:59",
+      "is_read": true
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early with your student ID and calculator.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। শিক্ষার্থী আইডি ও ক্যালকুলেটর নিয়ে ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "16:00:01",
+      "is_read": false,
+      "attachment_url": "https://example.edu/exam-routine-mt2.pdf",
+      "attachment_label_en": "Exam routine PDF",
+      "attachment_label_bn": "পরীক্ষার রুটিন পিডিএফ"
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes, smoother notice syncing, and dark mode improvements.",
+      "body_bn": "সর্বশেষ ফিক্স, দ্রুত নোটিশ সিঙ্ক ও ডার্ক মোড উন্নতি পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "17:30:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available along with the annotated lecture slides.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং ও লেকচার স্লাইড এখন পাওয়া যাচ্ছে।",
+      "published_at": "19:00:00",
+      "is_read": true,
+      "attachment_url": "https://example.edu/recordings/english-lecture",
+      "attachment_label_en": "Watch recording",
+      "attachment_label_bn": "রেকর্ডিং দেখুন"
+    },
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Exam routine published",
+      "title_bn": "পরীক্ষার রুটিন প্রকাশিত হয়েছে",
+      "body_en": "The mid-term examination timetable for all sections has been published. Verify your room and seat allocation before Friday.",
+      "body_bn": "সকল শাখার মিড-টার্ম পরীক্ষার সময়সূচি প্রকাশিত হয়েছে। শুক্রবারের আগে আপনার কক্ষ ও আসন নম্বর যাচাই করুন।",
+      "published_at": "08:30:00",
+      "is_read": false,
+      "attachment_url": "https://example.edu/midterm-schedule",
+      "attachment_label_en": "Full timetable",
+      "attachment_label_bn": "সম্পূর্ণ সময়সূচি"
+    },
+    {
+      "id": "n_007",
+      "category": "classes",
+      "title_en": "Physics lab group split",
+      "title_bn": "পদার্থবিজ্ঞান ল্যাব গ্রুপ বিভাজন",
+      "body_en": "Section B students are divided into Group B1 (2:00 PM) and Group B2 (3:30 PM) for this week's optics practical.",
+      "body_bn": "এই সপ্তাহের অপটিক্স ব্যবহারিক ক্লাসের জন্য সেকশন বি-কে গ্রুপ বি১ (দুপুর ২:০০) ও বি২ (বিকাল ৩:৩০)-এ ভাগ করা হয়েছে।",
+      "published_at": "10:15:00",
+      "is_read": false
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Fee reminder",
+      "title_bn": "বেতন পরিশোধের অনুস্মারক",
+      "body_en": "Tuition fee submission for this term closes on the 15th. Pay through the student portal to avoid late charges.",
+      "body_bn": "চলতি টার্মের টিউশন ফি জমা দেওয়ার শেষ তারিখ ১৫ তারিখ। জরিমানা এড়াতে স্টুডেন্ট পোর্টালের মাধ্যমে পরিশোধ করুন।",
+      "published_at": "12:20:00",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Chemistry quiz syllabus",
+      "title_bn": "রসায়ন কুইজের সিলেবাস",
+      "body_en": "Friday's short quiz covers Chapters 3 and 4: Chemical Bonding and Periodic Trends. 20 multiple-choice questions in 25 minutes.",
+      "body_bn": "শুক্রবারের সংক্ষিপ্ত কুইজ অধ্যায় ৩ ও ৪ (রাসায়নিক বন্ধন ও পর্যায়বৃত্ত ধর্ম)-এর ওপর হবে। ২৫ মিনিটে ২০টি বহুনির্বাচনি প্রশ্ন।",
+      "published_at": "13:40:00",
+      "is_read": false
+    },
+    {
+      "id": "n_010",
+      "category": "classes",
+      "title_en": "Extra problem-solving session",
+      "title_bn": "অতিরিক্ত সমস্যা সমাধান ক্লাস",
+      "body_en": "An optional Q&A workshop for Calculus integration problems will run this Saturday at 11:00 AM in Room 204.",
+      "body_bn": "ক্যালকুলাস ইন্টিগ্রেশন সমস্যা সমাধানের জন্য শনিবার সকাল ১১:০০টায় রুম ২০৪-এ ঐচ্ছিক প্রশ্নোত্তর ক্লাস অনুষ্ঠিত হবে।",
+      "published_at": "15:05:00",
+      "is_read": true
+    },
+    {
+      "id": "n_011",
+      "category": "general",
+      "title_en": "Library hours extended",
+      "title_bn": "লাইব্রেরির সময়সূচি বৃদ্ধি",
+      "body_en": "During exam preparation weeks, the central reading room stays open until 8:30 PM on weekdays.",
+      "body_bn": "পরীক্ষার প্রস্তুতির সপ্তাহগুলোতে সপ্তাহের কর্মদিবসে কেন্দ্রীয় পাঠকক্ষ রাত ৮:৩০ পর্যন্ত খোলা থাকবে।",
+      "published_at": "18:10:00",
+      "is_read": true
+    },
+    {
+      "id": "n_012",
+      "category": "exams",
+      "title_en": "Mock test scripts returned",
+      "title_bn": "মডেল টেস্টের খাতা ফেরত দেওয়া হয়েছে",
+      "body_en": "Evaluated Model Test 1 answer scripts are available from your subject teachers. Review feedback before next week.",
+      "body_bn": "মডেল টেস্ট ১-এর মূল্যায়িত খাতা বিষয়ভিত্তিক শিক্ষকদের কাছ থেকে সংগ্রহ করা যাচ্ছে। আগামী সপ্তাহের আগে মন্তব্যগুলো দেখে নিন।",
+      "published_at": "20:00:00",
+      "is_read": true
+    }
+  ]
+}
