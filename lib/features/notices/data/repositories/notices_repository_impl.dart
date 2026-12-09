@@ -3,23 +3,26 @@ import 'package:dio/dio.dart';
 import '../../domain/entities/notice.dart';
 import '../../domain/repositories/notices_repository.dart';
 import '../datasources/mock_notices_adapter.dart';
-import '../datasources/notices_remote_datasource.dart';
+import '../models/notice_dto.dart';
 
 class NoticesRepositoryImpl implements NoticesRepository {
   NoticesRepositoryImpl({
-    required NoticesRemoteDataSource remoteDataSource,
+    required Dio dio,
     required MockNoticesAdapter mockAdapter,
-  }) : _remote = remoteDataSource,
+  }) : _dio = dio,
        _mockAdapter = mockAdapter;
 
-  final NoticesRemoteDataSource _remote;
+  final Dio _dio;
   final MockNoticesAdapter _mockAdapter;
 
   @override
   Future<NoticesFeed> fetchNotices({bool unreadOnly = false}) async {
     try {
-      final dto = await _remote.getNotices(unreadOnly: unreadOnly);
-      return dto.toDomain();
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/notices',
+        queryParameters: unreadOnly ? {'filter': 'unread'} : null,
+      );
+      return NoticesResponseDto.fromJson(response.data!).toDomain();
     } on DioException catch (e) {
       throw NoticesFailure(e.message ?? 'Failed to load notices');
     } catch (e) {
@@ -28,30 +31,28 @@ class NoticesRepositoryImpl implements NoticesRepository {
   }
 
   @override
-  Future<bool> markAsRead(String id) async {
-    try {
-      final res = await _remote.markAsRead(id);
-      return res.isRead;
-    } on DioException catch (e) {
-      throw NoticesFailure(e.message ?? 'Failed to mark notice as read');
-    }
-  }
+  Future<bool> markAsRead(String id) => _setReadFlag(id, read: true);
 
   @override
-  Future<bool> markAsUnread(String id) async {
+  Future<bool> markAsUnread(String id) => _setReadFlag(id, read: false);
+
+  Future<bool> _setReadFlag(String id, {required bool read}) async {
     try {
-      final res = await _remote.markAsUnread(id);
-      return res.isRead;
+      final path = read ? '/notices/$id/read' : '/notices/$id/unread';
+      final response = await _dio.post<Map<String, dynamic>>(path);
+      return MarkReadResponseDto.fromJson(response.data!).isRead;
     } on DioException catch (e) {
-      throw NoticesFailure(e.message ?? 'Failed to mark notice as unread');
+      throw NoticesFailure(e.message ?? 'Failed to update notice');
     }
   }
 
   @override
   Future<int> markAllRead() async {
     try {
-      final res = await _remote.markAllRead();
-      return res.updated;
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/notices/read-all',
+      );
+      return MarkAllReadResponseDto.fromJson(response.data!).updated;
     } on DioException catch (e) {
       throw NoticesFailure(e.message ?? 'Failed to mark all notices as read');
     }

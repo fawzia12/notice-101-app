@@ -16,9 +16,7 @@ class NoticesEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final spacing = context.appSpacing;
-
+    final palette = context.palette;
     final isUnreadCaughtUp =
         hasAnyNotices && activeFilter == NoticeFilter.unread;
     final isCategoryEmpty =
@@ -43,7 +41,7 @@ class NoticesEmptyView extends StatelessWidget {
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Center(
             child: Padding(
-              padding: EdgeInsets.all(spacing.xl),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -51,7 +49,7 @@ class NoticesEmptyView extends StatelessWidget {
                     width: 84,
                     height: 84,
                     decoration: BoxDecoration(
-                      color: colors.softTint,
+                      color: palette.softTint,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -59,10 +57,10 @@ class NoticesEmptyView extends StatelessWidget {
                           ? Icons.mark_email_read_rounded
                           : Icons.campaign_rounded,
                       size: 38,
-                      color: colors.primaryTeal,
+                      color: palette.primary,
                     ),
                   ),
-                  SizedBox(height: spacing.lg),
+                  const SizedBox(height: AppSpacing.lg),
                   Text(
                     title,
                     textAlign: TextAlign.center,
@@ -71,7 +69,7 @@ class NoticesEmptyView extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  SizedBox(height: spacing.sm),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,

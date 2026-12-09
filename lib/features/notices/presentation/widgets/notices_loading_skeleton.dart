@@ -11,16 +11,10 @@ class NoticesLoadingSkeleton extends StatefulWidget {
 
 class _NoticesLoadingSkeletonState extends State<NoticesLoadingSkeleton>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
-  }
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -30,33 +24,32 @@ class _NoticesLoadingSkeletonState extends State<NoticesLoadingSkeleton>
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final spacing = context.appSpacing;
+    final palette = context.palette;
 
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
         final barColor = Color.lerp(
-          colors.skeletonBase,
-          colors.skeletonHighlight,
+          palette.skeletonBase,
+          palette.skeletonHighlight,
           _controller.value,
         )!;
 
         return ListView.separated(
-          padding: EdgeInsets.fromLTRB(
-            spacing.lg,
-            spacing.sm,
-            spacing.lg,
-            spacing.xl,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.xl,
           ),
           itemCount: 5,
-          separatorBuilder: (_, _) => SizedBox(height: spacing.md),
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
           itemBuilder: (_, _) => Container(
-            padding: EdgeInsets.all(spacing.md + 2),
+            padding: const EdgeInsets.all(AppSpacing.md + 2),
             decoration: BoxDecoration(
-              color: colors.unreadCardBackground,
-              borderRadius: BorderRadius.circular(spacing.cardRadius),
-              border: Border.all(color: colors.readCardBorder),
+              color: palette.unreadCardBg,
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+              border: Border.all(color: palette.readCardBorder),
             ),
             child: Row(
               children: [
@@ -68,7 +61,7 @@ class _NoticesLoadingSkeletonState extends State<NoticesLoadingSkeleton>
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                SizedBox(width: spacing.md),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +74,7 @@ class _NoticesLoadingSkeletonState extends State<NoticesLoadingSkeleton>
                           borderRadius: BorderRadius.circular(7),
                         ),
                       ),
-                      SizedBox(height: spacing.sm + 2),
+                      const SizedBox(height: AppSpacing.sm + 2),
                       Container(
                         height: 12,
                         width: 170,

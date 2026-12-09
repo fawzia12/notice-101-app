@@ -17,26 +17,22 @@ class NoticesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.appColors;
-    final spacing = context.appSpacing;
+    final palette = context.palette;
     final noticesAsync = ref.watch(noticesControllerProvider);
     final debugConfig = ref.watch(noticeDebugSettingsProvider);
 
     ref.listen<int?>(
-      noticesControllerProvider.select(
-        (async) => async.value?.feedback?.sequence,
-      ),
-      (previous, next) {
-        if (next == null || next == previous) return;
+      noticesControllerProvider.select((s) => s.value?.feedback?.sequence),
+      (prev, next) {
+        if (next == null || next == prev) return;
         final feedback = ref.read(noticesControllerProvider).value?.feedback;
-        if (feedback == null) return;
-        _showFeedbackSnackbar(context, ref, feedback);
+        if (feedback != null) _showFeedback(context, ref, feedback);
       },
     );
 
     final viewState = noticesAsync.value;
     final hasAnyNotices = viewState != null && viewState.notices.isNotEmpty;
-    final hasArmedDebugFlag =
+    final hasArmedDebug =
         debugConfig.failNextLoadOnce ||
         debugConfig.failNextSaveOnce ||
         debugConfig.simulateEmpty;
@@ -47,11 +43,11 @@ class NoticesScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                spacing.lg,
-                spacing.md,
-                spacing.sm,
-                spacing.sm,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.sm,
               ),
               child: Row(
                 children: [
@@ -76,22 +72,26 @@ class NoticesScreen extends ConsumerWidget {
                           color:
                               viewState.unreadCount == 0 ||
                                   viewState.isMarkingAllRead
-                              ? colors.mutedText.withValues(alpha: 0.5)
-                              : colors.primaryTeal,
+                              ? palette.mutedText.withValues(alpha: 0.5)
+                              : palette.primary,
                         ),
                       ),
                     ),
                   IconButton(
                     tooltip: 'debug_sheet_title'.tr(),
                     visualDensity: VisualDensity.compact,
-                    onPressed: () => _openDebugSheet(context),
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (_) => const DebugControlsSheet(),
+                    ),
                     icon: Badge(
-                      isLabelVisible: hasArmedDebugFlag,
-                      backgroundColor: colors.errorRed,
+                      isLabelVisible: hasArmedDebug,
+                      backgroundColor: palette.error,
                       smallSize: 8,
                       child: Icon(
                         Icons.tune_rounded,
-                        color: colors.mutedText,
+                        color: palette.mutedText,
                         size: 20,
                       ),
                     ),
@@ -101,18 +101,17 @@ class NoticesScreen extends ConsumerWidget {
             ),
             if (hasAnyNotices && !noticesAsync.isLoading)
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  spacing.lg,
-                  spacing.xs,
-                  spacing.lg,
-                  spacing.md,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                  AppSpacing.lg,
+                  AppSpacing.md,
                 ),
                 child: NoticeFilterChips(
                   activeFilter: viewState.activeFilter,
                   unreadCount: viewState.unreadCount,
-                  onSelected: (filter) => ref
-                      .read(noticesControllerProvider.notifier)
-                      .setFilter(filter),
+                  onSelected: (f) =>
+                      ref.read(noticesControllerProvider.notifier).setFilter(f),
                 ),
               ),
             Expanded(
@@ -125,7 +124,7 @@ class NoticesScreen extends ConsumerWidget {
                 data: (state) {
                   final visible = state.visibleNotices;
                   return RefreshIndicator(
-                    color: colors.primaryTeal,
+                    color: palette.primary,
                     onRefresh: () =>
                         ref.read(noticesControllerProvider.notifier).refresh(),
                     child: visible.isEmpty
@@ -135,15 +134,15 @@ class NoticesScreen extends ConsumerWidget {
                           )
                         : ListView.separated(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              spacing.lg,
-                              spacing.xs,
-                              spacing.lg,
-                              spacing.xl,
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.xs,
+                              AppSpacing.lg,
+                              AppSpacing.xl,
                             ),
                             itemCount: visible.length,
                             separatorBuilder: (_, _) =>
-                                SizedBox(height: spacing.md),
+                                const SizedBox(height: AppSpacing.md),
                             itemBuilder: (context, index) {
                               final notice = visible[index];
                               return NoticeCard(
@@ -172,42 +171,20 @@ class NoticesScreen extends ConsumerWidget {
     );
   }
 
-  void _openDebugSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => const DebugControlsSheet(),
-    );
-  }
-
-  void _showFeedbackSnackbar(
+  void _showFeedback(
     BuildContext context,
     WidgetRef ref,
     NoticeFeedbackEvent feedback,
   ) {
-    final messenger = ScaffoldMessenger.of(context);
-    final colors = context.appColors;
-    messenger.hideCurrentSnackBar();
-
-    final controller = ref.read(noticesControllerProvider.notifier);
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final palette = context.palette;
+    final notifier = ref.read(noticesControllerProvider.notifier);
 
     switch (feedback.kind) {
       case NoticeFeedbackKind.saveFailedSingle:
-        final id = feedback.noticeId;
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('save_failed_message'.tr()),
-            action: id == null
-                ? null
-                : SnackBarAction(
-                    label: 'retry_caps'.tr(),
-                    textColor: colors.errorRed,
-                    onPressed: () => controller.retryMarkRead(id),
-                  ),
-          ),
-        );
       case NoticeFeedbackKind.saveFailedUnread:
         final id = feedback.noticeId;
+        final targetRead = feedback.kind == NoticeFeedbackKind.saveFailedSingle;
         messenger.showSnackBar(
           SnackBar(
             content: Text('save_failed_message'.tr()),
@@ -215,8 +192,9 @@ class NoticesScreen extends ConsumerWidget {
                 ? null
                 : SnackBarAction(
                     label: 'retry_caps'.tr(),
-                    textColor: colors.errorRed,
-                    onPressed: () => controller.retryMarkUnread(id),
+                    textColor: palette.error,
+                    onPressed: () =>
+                        notifier.setReadStatus(id, isRead: targetRead),
                   ),
           ),
         );
@@ -226,38 +204,27 @@ class NoticesScreen extends ConsumerWidget {
             content: Text('save_failed_message'.tr()),
             action: SnackBarAction(
               label: 'retry_caps'.tr(),
-              textColor: colors.errorRed,
-              onPressed: controller.markAllRead,
+              textColor: palette.error,
+              onPressed: notifier.markAllRead,
             ),
           ),
         );
       case NoticeFeedbackKind.markedReadUndo:
-        final id = feedback.noticeId;
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('marked_read'.tr()),
-            action: id == null
-                ? null
-                : SnackBarAction(
-                    label: 'undo'.tr(),
-                    textColor: colors.primaryTeal,
-                    onPressed: () =>
-                        controller.setNoticeReadSilent(id, isRead: false),
-                  ),
-          ),
-        );
       case NoticeFeedbackKind.markedUnreadUndo:
         final id = feedback.noticeId;
+        final isMarkedRead = feedback.kind == NoticeFeedbackKind.markedReadUndo;
         messenger.showSnackBar(
           SnackBar(
-            content: Text('marked_unread'.tr()),
+            content: Text(
+              isMarkedRead ? 'marked_read'.tr() : 'marked_unread'.tr(),
+            ),
             action: id == null
                 ? null
                 : SnackBarAction(
                     label: 'undo'.tr(),
-                    textColor: colors.primaryTeal,
+                    textColor: palette.primary,
                     onPressed: () =>
-                        controller.setNoticeReadSilent(id, isRead: true),
+                        notifier.setReadStatus(id, isRead: !isMarkedRead),
                   ),
           ),
         );

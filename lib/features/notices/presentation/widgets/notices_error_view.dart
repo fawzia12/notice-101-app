@@ -10,12 +10,11 @@ class NoticesErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final spacing = context.appSpacing;
+    final palette = context.palette;
 
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(spacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -23,16 +22,16 @@ class NoticesErrorView extends StatelessWidget {
               width: 84,
               height: 84,
               decoration: BoxDecoration(
-                color: colors.errorTint,
+                color: palette.errorTint,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.warning_amber_rounded,
                 size: 38,
-                color: colors.errorRed,
+                color: palette.error,
               ),
             ),
-            SizedBox(height: spacing.lg),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'error_title'.tr(),
               textAlign: TextAlign.center,
@@ -41,7 +40,7 @@ class NoticesErrorView extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            SizedBox(height: spacing.sm),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'error_subtitle'.tr(),
               textAlign: TextAlign.center,
@@ -49,7 +48,7 @@ class NoticesErrorView extends StatelessWidget {
                 context,
               ).textTheme.bodySmall?.copyWith(fontSize: 14),
             ),
-            SizedBox(height: spacing.lg),
+            const SizedBox(height: AppSpacing.lg),
             FilledButton(onPressed: onRetry, child: Text('retry'.tr())),
           ],
         ),

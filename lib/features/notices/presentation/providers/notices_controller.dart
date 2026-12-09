@@ -40,47 +40,44 @@ abstract class NoticesViewState with _$NoticesViewState {
 
   int get unreadCount => notices.where((n) => !n.isRead).length;
 
-  List<Notice> get visibleNotices {
-    return switch (activeFilter) {
-      NoticeFilter.all => notices,
-      NoticeFilter.unread =>
-        notices
-            .where((n) => !n.isRead || n.id == expandedNoticeId)
-            .toList(growable: false),
-      NoticeFilter.exams =>
-        notices
-            .where((n) => n.category == NoticeCategory.exams)
-            .toList(growable: false),
-      NoticeFilter.classes =>
-        notices
-            .where((n) => n.category == NoticeCategory.classes)
-            .toList(growable: false),
-      NoticeFilter.general =>
-        notices
-            .where((n) => n.category == NoticeCategory.general)
-            .toList(growable: false),
-    };
-  }
+  List<Notice> get visibleNotices => switch (activeFilter) {
+    NoticeFilter.all => notices,
+    NoticeFilter.unread =>
+      notices
+          .where((n) => !n.isRead || n.id == expandedNoticeId)
+          .toList(growable: false),
+    NoticeFilter.exams =>
+      notices
+          .where((n) => n.category == NoticeCategory.exams)
+          .toList(growable: false),
+    NoticeFilter.classes =>
+      notices
+          .where((n) => n.category == NoticeCategory.classes)
+          .toList(growable: false),
+    NoticeFilter.general =>
+      notices
+          .where((n) => n.category == NoticeCategory.general)
+          .toList(growable: false),
+  };
 }
 
+// Keep errors visible until the user taps Retry instead of silently auto-retrying.
 Duration? _noRetry(int retryCount, Object error) => null;
 
 @Riverpod(retry: _noRetry)
 class NoticesController extends _$NoticesController {
-  int _feedbackSequence = 0;
+  int _feedbackSeq = 0;
 
   @override
   FutureOr<NoticesViewState> build() async {
-    final repo = ref.read(noticesRepositoryProvider);
-    final feed = await repo.fetchNotices();
+    final feed = await ref.read(noticesRepositoryProvider).fetchNotices();
     return NoticesViewState(notices: feed.notices);
   }
 
   Future<void> retryLoad() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final repo = ref.read(noticesRepositoryProvider);
-      final feed = await repo.fetchNotices();
+      final feed = await ref.read(noticesRepositoryProvider).fetchNotices();
       return NoticesViewState(notices: feed.notices);
     });
   }
@@ -88,8 +85,7 @@ class NoticesController extends _$NoticesController {
   Future<void> refresh() async {
     final current = state.value;
     try {
-      final repo = ref.read(noticesRepositoryProvider);
-      final feed = await repo.fetchNotices();
+      final feed = await ref.read(noticesRepositoryProvider).fetchNotices();
       state = AsyncData(
         (current ?? const NoticesViewState(notices: [])).copyWith(
           notices: feed.notices,
@@ -113,117 +109,52 @@ class NoticesController extends _$NoticesController {
     final current = state.value;
     if (current == null) return;
 
-    final targetIndex = current.notices.indexWhere((n) => n.id == id);
-    if (targetIndex == -1) return;
+    final target = current.notices.where((n) => n.id == id).firstOrNull;
+    if (target == null) return;
 
     final nextExpandedId = current.expandedNoticeId == id ? null : id;
-    final target = current.notices[targetIndex];
+    final canMarkRead =
+        !target.isRead &&
+        !current.inFlightNoticeIds.contains(id) &&
+        !current.isMarkingAllRead;
 
-    // If already read or already saving, only toggle in-place expansion.
-    if (target.isRead ||
-        current.inFlightNoticeIds.contains(id) ||
-        current.isMarkingAllRead) {
+    if (!canMarkRead) {
       state = AsyncData(current.copyWith(expandedNoticeId: nextExpandedId));
       return;
     }
 
-    await _optimisticallySetRead(
-      id: id,
-      targetRead: true,
-      nextExpandedId: nextExpandedId,
-      emitUndoOnSuccess: false,
-    );
+    await setReadStatus(id, isRead: true, expandedId: nextExpandedId);
   }
 
   Future<void> swipeToggleRead(String id) async {
-    final current = state.value;
-    if (current == null) return;
-    if (current.inFlightNoticeIds.contains(id) || current.isMarkingAllRead) {
-      return;
-    }
-
-    final target = current.notices.where((n) => n.id == id).firstOrNull;
+    final target = state.value?.notices.where((n) => n.id == id).firstOrNull;
     if (target == null) return;
-
-    await _optimisticallySetRead(
-      id: id,
-      targetRead: !target.isRead,
-      nextExpandedId: current.expandedNoticeId,
-      emitUndoOnSuccess: true,
-    );
+    await setReadStatus(id, isRead: !target.isRead, showUndo: true);
   }
 
-  Future<void> setNoticeReadSilent(String id, {required bool isRead}) async {
-    final current = state.value;
-    if (current == null) return;
-    if (current.inFlightNoticeIds.contains(id) || current.isMarkingAllRead) {
-      return;
-    }
-
-    await _optimisticallySetRead(
-      id: id,
-      targetRead: isRead,
-      nextExpandedId: current.expandedNoticeId,
-      emitUndoOnSuccess: false,
-    );
-  }
-
-  Future<void> retryMarkRead(String id) async {
-    final current = state.value;
-    if (current == null) return;
-    if (current.inFlightNoticeIds.contains(id) || current.isMarkingAllRead) {
-      return;
-    }
-
-    await _optimisticallySetRead(
-      id: id,
-      targetRead: true,
-      nextExpandedId: current.expandedNoticeId,
-      emitUndoOnSuccess: false,
-    );
-  }
-
-  Future<void> retryMarkUnread(String id) async {
-    final current = state.value;
-    if (current == null) return;
-    if (current.inFlightNoticeIds.contains(id) || current.isMarkingAllRead) {
-      return;
-    }
-
-    await _optimisticallySetRead(
-      id: id,
-      targetRead: false,
-      nextExpandedId: current.expandedNoticeId,
-      emitUndoOnSuccess: false,
-    );
-  }
-
-  Future<void> _optimisticallySetRead({
-    required String id,
-    required bool targetRead,
-    required String? nextExpandedId,
-    required bool emitUndoOnSuccess,
+  Future<void> setReadStatus(
+    String id, {
+    required bool isRead,
+    bool showUndo = false,
+    String? expandedId,
   }) async {
     final current = state.value;
     if (current == null) return;
-
-    final previousNotices = current.notices;
-    final updatedNotices = [
-      for (final notice in previousNotices)
-        if (notice.id == id) notice.copyWith(isRead: targetRead) else notice,
-    ];
+    if (current.inFlightNoticeIds.contains(id) || current.isMarkingAllRead) {
+      return;
+    }
 
     state = AsyncData(
       current.copyWith(
-        notices: updatedNotices,
-        expandedNoticeId: nextExpandedId,
+        notices: _replaceReadFlag(current.notices, id, isRead),
+        expandedNoticeId: expandedId ?? current.expandedNoticeId,
         inFlightNoticeIds: {...current.inFlightNoticeIds, id},
       ),
     );
 
     try {
       final repo = ref.read(noticesRepositoryProvider);
-      if (targetRead) {
+      if (isRead) {
         await repo.markAsRead(id);
       } else {
         await repo.markAsUnread(id);
@@ -231,15 +162,14 @@ class NoticesController extends _$NoticesController {
 
       final latest = state.value;
       if (latest == null) return;
-      final remainingInFlight = {...latest.inFlightNoticeIds}..remove(id);
 
       state = AsyncData(
         latest.copyWith(
-          inFlightNoticeIds: remainingInFlight,
-          feedback: emitUndoOnSuccess
+          inFlightNoticeIds: {...latest.inFlightNoticeIds}..remove(id),
+          feedback: showUndo
               ? NoticeFeedbackEvent(
-                  sequence: ++_feedbackSequence,
-                  kind: targetRead
+                  sequence: ++_feedbackSeq,
+                  kind: isRead
                       ? NoticeFeedbackKind.markedReadUndo
                       : NoticeFeedbackKind.markedUnreadUndo,
                   noticeId: id,
@@ -250,19 +180,14 @@ class NoticesController extends _$NoticesController {
     } catch (_) {
       final latest = state.value;
       if (latest == null) return;
-      final remainingInFlight = {...latest.inFlightNoticeIds}..remove(id);
-      final rolledBack = [
-        for (final notice in latest.notices)
-          if (notice.id == id) notice.copyWith(isRead: !targetRead) else notice,
-      ];
 
       state = AsyncData(
         latest.copyWith(
-          notices: rolledBack,
-          inFlightNoticeIds: remainingInFlight,
+          notices: _replaceReadFlag(latest.notices, id, !isRead),
+          inFlightNoticeIds: {...latest.inFlightNoticeIds}..remove(id),
           feedback: NoticeFeedbackEvent(
-            sequence: ++_feedbackSequence,
-            kind: targetRead
+            sequence: ++_feedbackSeq,
+            kind: isRead
                 ? NoticeFeedbackKind.saveFailedSingle
                 : NoticeFeedbackKind.saveFailedUnread,
             noticeId: id,
@@ -274,36 +199,31 @@ class NoticesController extends _$NoticesController {
 
   Future<void> markAllRead() async {
     final current = state.value;
-    if (current == null) return;
-    if (current.isMarkingAllRead ||
+    if (current == null ||
+        current.isMarkingAllRead ||
         current.inFlightNoticeIds.isNotEmpty ||
         current.unreadCount == 0) {
       return;
     }
 
-    final previousReadFlags = {
-      for (final notice in current.notices) notice.id: notice.isRead,
-    };
-
-    final optimistic = [
-      for (final notice in current.notices) notice.copyWith(isRead: true),
-    ];
-
+    final previousFlags = {for (final n in current.notices) n.id: n.isRead};
     state = AsyncData(
-      current.copyWith(notices: optimistic, isMarkingAllRead: true),
+      current.copyWith(
+        notices: [for (final n in current.notices) n.copyWith(isRead: true)],
+        isMarkingAllRead: true,
+      ),
     );
 
     try {
-      final repo = ref.read(noticesRepositoryProvider);
-      await repo.markAllRead();
-
+      await ref.read(noticesRepositoryProvider).markAllRead();
       final latest = state.value;
       if (latest == null) return;
+
       state = AsyncData(
         latest.copyWith(
           isMarkingAllRead: false,
           feedback: NoticeFeedbackEvent(
-            sequence: ++_feedbackSequence,
+            sequence: ++_feedbackSeq,
             kind: NoticeFeedbackKind.markedAllRead,
           ),
         ),
@@ -311,19 +231,16 @@ class NoticesController extends _$NoticesController {
     } catch (_) {
       final latest = state.value;
       if (latest == null) return;
-      final rolledBack = [
-        for (final notice in latest.notices)
-          notice.copyWith(
-            isRead: previousReadFlags[notice.id] ?? notice.isRead,
-          ),
-      ];
 
       state = AsyncData(
         latest.copyWith(
-          notices: rolledBack,
+          notices: [
+            for (final n in latest.notices)
+              n.copyWith(isRead: previousFlags[n.id] ?? n.isRead),
+          ],
           isMarkingAllRead: false,
           feedback: NoticeFeedbackEvent(
-            sequence: ++_feedbackSequence,
+            sequence: ++_feedbackSeq,
             kind: NoticeFeedbackKind.saveFailedMarkAll,
           ),
         ),
@@ -332,8 +249,14 @@ class NoticesController extends _$NoticesController {
   }
 
   Future<void> resetReadState() async {
-    final repo = ref.read(noticesRepositoryProvider);
-    await repo.resetLocalReadState();
+    await ref.read(noticesRepositoryProvider).resetLocalReadState();
     await retryLoad();
+  }
+
+  List<Notice> _replaceReadFlag(List<Notice> list, String id, bool isRead) {
+    return [
+      for (final notice in list)
+        if (notice.id == id) notice.copyWith(isRead: isRead) else notice,
+    ];
   }
 }

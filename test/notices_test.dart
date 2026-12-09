@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/core/theme/app_theme.dart';
 import 'package:notice_101/features/notices/data/datasources/mock_notices_adapter.dart';
 import 'package:notice_101/features/notices/data/datasources/notices_local_storage.dart';
-import 'package:notice_101/features/notices/data/datasources/notices_remote_datasource.dart';
 import 'package:notice_101/features/notices/data/repositories/notices_repository_impl.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_debug_config.dart';
 import 'package:notice_101/features/notices/domain/providers/notices_repository_provider.dart';
@@ -139,10 +138,7 @@ NoticesRepository _buildTestRepository({
   );
   final dio = Dio(BaseOptions(baseUrl: 'https://mock.notice101.local'))
     ..httpClientAdapter = adapter;
-  return NoticesRepositoryImpl(
-    remoteDataSource: NoticesRemoteDataSource(dio),
-    mockAdapter: adapter,
-  );
+  return NoticesRepositoryImpl(dio: dio, mockAdapter: adapter);
 }
 
 void main() {
@@ -285,7 +281,7 @@ void main() {
         // Retry succeeds.
         await container
             .read(noticesControllerProvider.notifier)
-            .retryMarkRead('n_001');
+            .setReadStatus('n_001', isRead: true);
         final succeeded = container
             .read(noticesControllerProvider)
             .requireValue;

@@ -18,11 +18,9 @@ class NoticeFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.appSpacing;
-
     return Wrap(
-      spacing: spacing.sm,
-      runSpacing: spacing.sm,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       children: [
         _FilterPill(
           label: 'filter_all'.tr(),
@@ -70,23 +68,22 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final spacing = context.appSpacing;
+    final palette = context.palette;
 
     return Material(
-      color: selected ? colors.primaryTeal : Colors.transparent,
+      color: selected ? palette.primary : Colors.transparent,
       shape: StadiumBorder(
         side: BorderSide(
-          color: selected ? colors.primaryTeal : colors.unreadCardBorder,
+          color: selected ? palette.primary : palette.unreadCardBorder,
         ),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(spacing.pillRadius),
+        borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: spacing.md + 2,
-            vertical: spacing.sm - 1,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md + 2,
+            vertical: AppSpacing.sm - 1,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -94,12 +91,12 @@ class _FilterPill extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: selected ? Colors.white : colors.inkDark,
+                  color: selected ? Colors.white : palette.ink,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
               if (badgeCount != null) ...[
-                SizedBox(width: spacing.xs + 2),
+                const SizedBox(width: AppSpacing.xs + 2),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -108,7 +105,7 @@ class _FilterPill extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: selected
                         ? Colors.white.withValues(alpha: 0.24)
-                        : colors.softTint,
+                        : palette.softTint,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -116,7 +113,7 @@ class _FilterPill extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : colors.primaryTeal,
+                      color: selected ? Colors.white : palette.primary,
                     ),
                   ),
                 ),

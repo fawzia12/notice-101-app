@@ -13,20 +13,18 @@ class DebugControlsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(noticeDebugSettingsProvider);
-    final debugNotifier = ref.read(noticeDebugSettingsProvider.notifier);
-    final colors = context.appColors;
-    final spacing = context.appSpacing;
-    final isBangla = context.locale.languageCode == 'bn';
+    final debug = ref.read(noticeDebugSettingsProvider.notifier);
+    final palette = context.palette;
     final brightness = Theme.of(context).brightness;
-    final isDark = brightness == Brightness.dark;
+    final isBangla = context.locale.languageCode == 'bn';
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          spacing.lg,
-          spacing.md,
-          spacing.lg,
-          spacing.lg,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.lg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -34,8 +32,8 @@ class DebugControlsSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.tune_rounded, color: colors.primaryTeal),
-                SizedBox(width: spacing.sm),
+                Icon(Icons.tune_rounded, color: palette.primary),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     'debug_sheet_title'.tr(),
@@ -44,7 +42,7 @@ class DebugControlsSheet extends ConsumerWidget {
                 ),
               ],
             ),
-            SizedBox(height: spacing.sm),
+            const SizedBox(height: AppSpacing.sm),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('language_toggle_label'.tr()),
@@ -54,15 +52,14 @@ class DebugControlsSheet extends ConsumerWidget {
                   ButtonSegment(value: 'bn', label: Text('বাংলা')),
                 ],
                 selected: {isBangla ? 'bn' : 'en'},
-                onSelectionChanged: (selection) {
-                  context.setLocale(Locale(selection.first));
-                },
+                onSelectionChanged: (sel) =>
+                    context.setLocale(Locale(sel.first)),
               ),
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text('theme_toggle_label'.tr()),
-              value: isDark,
+              value: brightness == Brightness.dark,
               onChanged: (_) =>
                   ref.read(appThemeModeProvider.notifier).toggle(brightness),
             ),
@@ -71,20 +68,20 @@ class DebugControlsSheet extends ConsumerWidget {
               contentPadding: EdgeInsets.zero,
               title: Text('debug_fail_load'.tr()),
               value: config.failNextLoadOnce,
-              onChanged: debugNotifier.setFailNextLoadOnce,
+              onChanged: debug.setFailNextLoadOnce,
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text('debug_fail_save'.tr()),
               value: config.failNextSaveOnce,
-              onChanged: debugNotifier.setFailNextSaveOnce,
+              onChanged: debug.setFailNextSaveOnce,
             ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text('debug_empty_response'.tr()),
               value: config.simulateEmpty,
               onChanged: (value) {
-                debugNotifier.setSimulateEmpty(value);
+                debug.setSimulateEmpty(value);
                 ref.read(noticesControllerProvider.notifier).retryLoad();
               },
             ),
@@ -92,9 +89,9 @@ class DebugControlsSheet extends ConsumerWidget {
               contentPadding: EdgeInsets.zero,
               title: Text('debug_fast_delay'.tr()),
               value: config.fastDelay,
-              onChanged: debugNotifier.setFastDelay,
+              onChanged: debug.setFastDelay,
             ),
-            SizedBox(height: spacing.sm),
+            const SizedBox(height: AppSpacing.sm),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(

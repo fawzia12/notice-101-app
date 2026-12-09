@@ -1,13 +1,30 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:flutter/foundation.dart';
 
-part 'notice_debug_config.freezed.dart';
+@immutable
+class NoticeDebugConfig {
+  const NoticeDebugConfig({
+    this.failNextLoadOnce = false,
+    this.failNextSaveOnce = false,
+    this.simulateEmpty = false,
+    this.fastDelay = false,
+  });
 
-@freezed
-abstract class NoticeDebugConfig with _$NoticeDebugConfig {
-  const factory NoticeDebugConfig({
-    @Default(false) bool failNextLoadOnce,
-    @Default(false) bool failNextSaveOnce,
-    @Default(false) bool simulateEmpty,
-    @Default(false) bool fastDelay,
-  }) = _NoticeDebugConfig;
+  final bool failNextLoadOnce;
+  final bool failNextSaveOnce;
+  final bool simulateEmpty;
+  final bool fastDelay;
+
+  NoticeDebugConfig copyWith({
+    bool? failNextLoadOnce,
+    bool? failNextSaveOnce,
+    bool? simulateEmpty,
+    bool? fastDelay,
+  }) {
+    return NoticeDebugConfig(
+      failNextLoadOnce: failNextLoadOnce ?? this.failNextLoadOnce,
+      failNextSaveOnce: failNextSaveOnce ?? this.failNextSaveOnce,
+      simulateEmpty: simulateEmpty ?? this.simulateEmpty,
+      fastDelay: fastDelay ?? this.fastDelay,
+    );
+  }
 }

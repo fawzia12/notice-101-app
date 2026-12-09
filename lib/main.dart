@@ -9,7 +9,6 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'features/notices/data/datasources/mock_notices_adapter.dart';
 import 'features/notices/data/datasources/notices_local_storage.dart';
-import 'features/notices/data/datasources/notices_remote_datasource.dart';
 import 'features/notices/data/repositories/notices_repository_impl.dart';
 import 'features/notices/domain/providers/notices_repository_provider.dart';
 
@@ -27,9 +26,8 @@ Future<void> main() async {
       child: ProviderScope(
         overrides: [
           noticesRepositoryProvider.overrideWith((ref) {
-            final localStorage = SharedPrefsNoticesLocalStorage(prefs);
             final adapter = MockNoticesAdapter(
-              localStorage: localStorage,
+              localStorage: SharedPrefsNoticesLocalStorage(prefs),
               readDebugConfig: () => ref.read(noticeDebugSettingsProvider),
               consumeFailNextLoad: () => ref
                   .read(noticeDebugSettingsProvider.notifier)
@@ -41,11 +39,7 @@ Future<void> main() async {
             final dio = Dio(
               BaseOptions(baseUrl: 'https://mock.notice101.local'),
             )..httpClientAdapter = adapter;
-            final remote = NoticesRemoteDataSource(dio);
-            return NoticesRepositoryImpl(
-              remoteDataSource: remote,
-              mockAdapter: adapter,
-            );
+            return NoticesRepositoryImpl(dio: dio, mockAdapter: adapter);
           }),
         ],
         child: const Notice101App(),
