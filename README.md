@@ -4,6 +4,14 @@ A single-screen Flutter student notice board built with clean feature layering, 
 
 ---
 
+## Demo Video Walkthrough
+
+Full end-to-end simulator recording covering: **5s skeleton loading**, **in-place card expansion**, **attachment chip**, **All / Unread / category filter chips**, **swipe-to-toggle with Undo**, **optimistic save failure rollback + Retry**, **Caught-up empty state**, **Bangla & English localization**, **Light & Dark modes**, **No notices empty state**, and **pull-to-refresh error + Retry**:
+
+- [Watch Full Demo Video (`docs/demo/notice-101-demo.mp4`)](docs/demo/notice-101-demo.mp4)
+
+---
+
 ## Screenshots
 
 ### Core Feed & Filters (English)
@@ -30,7 +38,11 @@ A single-screen Flutter student notice board built with clean feature layering, 
 │       ├── en.json                       # English UI strings
 │       └── bn.json                       # Bangla UI strings
 ├── docs/
+│   ├── demo/
+│   │   └── notice-101-demo.mp4           # Full interactive feature recording
 │   └── screenshots/                      # Organized simulator screenshots
+├── integration_test/
+│   └── app_demo_test.dart                # Automated end-to-end feature walkthrough
 ├── lib/
 │   ├── core/
 │   │   ├── router/app_router.dart        # go_router single-screen configuration
@@ -62,11 +74,12 @@ A single-screen Flutter student notice board built with clean feature layering, 
    ```bash
    flutter run
    ```
-4. Verify formatting, static analysis, and tests:
+4. Verify formatting, static analysis, unit/widget tests, and end-to-end walkthrough:
    ```bash
-   dart format --output=none --set-exit-if-changed lib test
+   dart format --output=none --set-exit-if-changed lib test integration_test
    flutter analyze
    flutter test
+   flutter test integration_test/app_demo_test.dart
    ```
 
 ---
@@ -98,7 +111,7 @@ A single-screen Flutter student notice board built with clean feature layering, 
 
 ## What Was Cut / Deferred
 
-- **30-second screen recording:** Must be recorded manually on the target device/simulator alongside the included screenshots in `docs/screenshots/`.
+- None from the brief's core or bonus scope; all states, bilingual flows, screenshots, and video walkthrough are included.
 
 ---
 
