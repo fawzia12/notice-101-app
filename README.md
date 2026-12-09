@@ -14,15 +14,15 @@ A single-screen Flutter student notice board built with clean feature layering, 
 
 ### Core Feed & Filters (English)
 
-| All Notices (`All`) | Unread Filter (`Unread`) | Category Filter (`Exams`) |
+| All Notices | Unread Filter | Exams Filter |
 | :---: | :---: | :---: |
-| <img src="screenshots/01-notices-all-en.png" width="240" alt="All notices feed in English" /> | <img src="screenshots/02-notices-unread-filter.png" width="240" alt="Unread filter view" /> | <img src="screenshots/03-notices-category-exams.png" width="240" alt="Exams category filter view" /> |
+| <img src="screenshots/01-notices-all-en.png" width="220" height="477" alt="All notices feed in English" /> | <img src="screenshots/02-notices-unread-filter.png" width="220" height="477" alt="Unread filter view" /> | <img src="screenshots/03-notices-category-exams.png" width="220" height="477" alt="Exams category filter view" /> |
 
 ### Bangla Localization, Empty State & Controls
 
-| Bangla Feed (`নোটিশসমূহ`) | Caught-Up Empty State & Snackbar | Demo & Mock API Controls |
+| Bangla Feed | Caught-Up State | Demo Controls |
 | :---: | :---: | :---: |
-| <img src="screenshots/04-notices-all-bn.jpg" width="240" alt="Notices feed in Bangla" /> | <img src="screenshots/05-notices-caught-up-bn.png" width="240" alt="All caught up state in Bangla" /> | <img src="screenshots/06-demo-and-debug-controls.png" width="240" alt="Mock API and demo controls bottom sheet" /> |
+| <img src="screenshots/04-notices-all-bn.jpg" width="220" height="477" alt="Notices feed in Bangla" /> | <img src="screenshots/05-notices-caught-up-bn.png" width="220" height="477" alt="All caught up state in Bangla" /> | <img src="screenshots/06-demo-and-debug-controls.png" width="220" height="477" alt="Mock API and demo controls bottom sheet" /> |
 
 ---
 
