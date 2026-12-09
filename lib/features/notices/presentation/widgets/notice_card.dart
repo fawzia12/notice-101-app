@@ -255,13 +255,40 @@ class NoticeCard extends StatelessWidget {
     final minute = int.tryParse(parts[1]);
     if (hour == null || minute == null) return rawTime;
 
+    if (languageCode == 'bn') {
+      return _formatBanglaTime(hour, minute);
+    }
+
     final now = DateTime.now();
     final dt = DateTime(now.year, now.month, now.day, hour, minute);
-    try {
-      return DateFormat.jm(languageCode).format(dt);
-    } catch (_) {
-      return DateFormat.jm().format(dt);
+    return DateFormat.jm('en').format(dt);
+  }
+
+  String _formatBanglaTime(int hour, int minute) {
+    final period = switch (hour) {
+      >= 4 && < 6 => 'ভোর',
+      >= 6 && < 12 => 'সকাল',
+      >= 12 && < 15 => 'দুপুর',
+      >= 15 && < 18 => 'বিকাল',
+      >= 18 && < 20 => 'সন্ধ্যা',
+      _ => 'রাত',
+    };
+    final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+    final minutePadded = minute.toString().padLeft(2, '0');
+    return '$period ${_toBanglaDigits('$hour12:$minutePadded')}';
+  }
+
+  String _toBanglaDigits(String input) {
+    const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    final buffer = StringBuffer();
+    for (final rune in input.runes) {
+      if (rune >= 48 && rune <= 57) {
+        buffer.write(banglaDigits[rune - 48]);
+      } else {
+        buffer.writeCharCode(rune);
+      }
     }
+    return buffer.toString();
   }
 }
 

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/theme_mode_provider.dart';
 import '../../domain/providers/notices_repository_provider.dart';
 import '../providers/notices_controller.dart';
 import '../widgets/debug_controls_sheet.dart';
@@ -82,10 +81,9 @@ class NoticesScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                  _LocaleButton(),
-                  _ThemeToggleButton(),
                   IconButton(
                     tooltip: 'debug_sheet_title'.tr(),
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => _openDebugSheet(context),
                     icon: Badge(
                       isLabelVisible: hasArmedDebugFlag,
@@ -266,53 +264,5 @@ class NoticesScreen extends ConsumerWidget {
       case NoticeFeedbackKind.markedAllRead:
         messenger.showSnackBar(SnackBar(content: Text('marked_all_read'.tr())));
     }
-  }
-}
-
-class _LocaleButton extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final isBangla = context.locale.languageCode == 'bn';
-
-    return Tooltip(
-      message: 'language_toggle_label'.tr(),
-      child: TextButton(
-        style: TextButton.styleFrom(
-          minimumSize: const Size(36, 36),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-        ),
-        onPressed: () {
-          context.setLocale(isBangla ? const Locale('en') : const Locale('bn'));
-        },
-        child: Text(
-          isBangla ? 'EN' : 'বাং',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.inkDark,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ThemeToggleButton extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.appColors;
-    final brightness = Theme.of(context).brightness;
-    final isDark = brightness == Brightness.dark;
-
-    return IconButton(
-      tooltip: 'theme_toggle_label'.tr(),
-      onPressed: () =>
-          ref.read(appThemeModeProvider.notifier).toggle(brightness),
-      icon: Icon(
-        isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-        color: colors.mutedText,
-        size: 20,
-      ),
-    );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/theme_mode_provider.dart';
 import '../../domain/providers/notices_repository_provider.dart';
 import '../providers/notices_controller.dart';
 
@@ -15,9 +16,12 @@ class DebugControlsSheet extends ConsumerWidget {
     final debugNotifier = ref.read(noticeDebugSettingsProvider.notifier);
     final colors = context.appColors;
     final spacing = context.appSpacing;
+    final isBangla = context.locale.languageCode == 'bn';
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           spacing.lg,
           spacing.md,
@@ -41,6 +45,28 @@ class DebugControlsSheet extends ConsumerWidget {
               ],
             ),
             SizedBox(height: spacing.sm),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('language_toggle_label'.tr()),
+              trailing: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'en', label: Text('EN')),
+                  ButtonSegment(value: 'bn', label: Text('বাংলা')),
+                ],
+                selected: {isBangla ? 'bn' : 'en'},
+                onSelectionChanged: (selection) {
+                  context.setLocale(Locale(selection.first));
+                },
+              ),
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: Text('theme_toggle_label'.tr()),
+              value: isDark,
+              onChanged: (_) =>
+                  ref.read(appThemeModeProvider.notifier).toggle(brightness),
+            ),
+            const Divider(),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text('debug_fail_load'.tr()),

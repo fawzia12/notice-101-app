@@ -23,6 +23,7 @@ Future<void> main() async {
       supportedLocales: const [Locale('en'), Locale('bn')],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
+      startLocale: const Locale('en'),
       child: ProviderScope(
         overrides: [
           noticesRepositoryProvider.overrideWith((ref) {
